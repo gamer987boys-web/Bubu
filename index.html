@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For YOU💖</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pink-light: #ffdeeb;
+            --pink-mid: #ffafbd;
+            --pink-dark: #ff85a1;
+            --glass: rgba(255, 255, 255, 0.35);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #d81b60;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #ffeef8;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .heart-loader {
+            width: 50px;
+            height: 50px;
+            background: var(--pink-dark);
+            transform: rotate(45deg);
+            animation: beat 0.8s infinite alternate;
+        }
+        .heart-loader::before, .heart-loader::after {
+            content: "";
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: var(--pink-dark);
+            border-radius: 50%;
+        }
+        .heart-loader::before { left: -25px; }
+        .heart-loader::after { top: -25px; }
+
+        @keyframes beat {
+            to { transform: scale(1.2) rotate(45deg); }
+        }
+
+        /* Background Elements */
+        .floating-hearts {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float 6s linear forwards;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main Containers */
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            z-index: 10;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .cat-gif {
+            width: 150px;
+            height: 150px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(216, 27, 96, 0.2);
+        }
+
+        .btn-yes {
+            background: #ff85a1;
+            color: white;
+        }
+
+        .btn-yes:hover { transform: scale(1.1); background: #ff5c8d; }
+
+        .btn-no {
+            background: #fff;
+            color: #d81b60;
+            position: relative;
+        }
+
+        /* Pages logic */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.8s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typewriter */
+        .typewriter-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            min-height: 200px;
+            text-align: left;
+            margin: 20px 0;
+            white-space: pre-wrap;
+        }
+
+        /* Music Button */
+        #music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--glass);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            z-index: 100;
+        }
+
+        /* Balloons */
+        .balloon {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            border-radius: 50%;
+            animation: float-up 8s ease-in infinite;
+        }
+
+        @keyframes float-up {
+            0% { bottom: -100px; opacity: 1; }
+            100% { bottom: 110%; opacity: 0; }
+        }
+
+        .hidden { display: none !important; }
+
+        .nav-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #ffafbd;
+            border-radius: 50%;
+        }
+        .dot.active { background: #d81b60; }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="heart-loader"></div>
+        <p style="margin-top: 50px; color: #ff85a1; font-weight: bold;">Creating Magic...</p>
+    </div>
+
+    <!-- Music (Lo-Fi Romantic/Cute) -->
+    <button id="music-toggle">🎵</button>
+    <audio id="bg-music" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/07/Rain-and-Flowers-Cute-Lo-Fi-Music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="floating-hearts" id="heart-container"></div>
+
+    <!-- Intro Card -->
+    <div class="container" id="intro-card">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG5uY2R1N2x0eWJvcm8zN3ZscWJvN3ZscWJvN3ZscWJvNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/MDJ9IbxxvDUQM/giphy.gif" alt="Cat" class="cat-gif">
+        <p style="font-size: 1.1rem; font-weight: 600;">Hey BUBU!! 💖</p>
+        <h1 style="font-size: 1.8rem; margin-top: 10px;">I made something special for you...</h1>
+        <p style="margin: 15px 0;">Do you want to see your birthday surprise?</p>
+        
+        <div class="btn-group">
+            <button class="btn btn-yes" onclick="startExperience()">YES 💖</button>
+            <button class="btn btn-no" id="no-btn" onmouseover="moveNo()" onclick="moveNo()" ontouchstart="moveNo()">NO 🙈</button>
+        </div>
+    </div>
+
+    <!-- Main Experience Content (Hidden initially) -->
+    <div class="container hidden" id="main-experience">
+        <!-- Page 1: HBD Animation -->
+        <div id="p1" class="page active">
+            <img src="https://media.tenor.com/Q6qD6D8xV4UAAAAC/cute-cat.gif" class="cat-gif">
+            <h1>Happy Birthday MY BUBU !</h1>
+            <p>Today is all about you! ✨</p>
+            <button class="btn btn-yes" style="margin-top:20px" onclick="nextPage(2)">Next 🎀</button>
+        </div>
+
+        <!-- Page 2: Cat Slideshow -->
+        <div id="p2" class="page">
+            <img id="slideshow-img" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3IzcGd5Ym4zM24ycGxtaWp5YXJvY2R3N3N6ZnZreGZ5bmFpZ2x4MyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/vFKqnCdLPNOKc/giphy.gif" class="cat-gif">
+            <h2 style="font-family: 'Dancing Script';">A cute cat for a cute person!</h2>
+            <p id="cat-msg">You're purr-fect!</p>
+            <button class="btn btn-yes" style="margin-top:20px" onclick="nextPage(3)">Continue ✨</button>
+        </div>
+
+        <!-- Page 3: Typewriter Message -->
+        <div id="p3" class="page">
+            <h2 style="font-family: 'Dancing Script'; font-size: 2rem;">A Message for You</h2>
+            <div class="typewriter-text" id="typewriter"></div>
+            <button class="btn btn-yes hidden" id="msg-next-btn" onclick="nextPage(4)">Final Surprise 🎁</button>
+        </div>
+
+        <!-- Page 4: Final Page -->
+        <div id="p4" class="page">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG5uY2R1N2x0eWJvcm8zN3ZscWJvN3ZscWJvN3ZscWJvNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/C9x8gX02SnMIoAClIs/giphy.gif" class="cat-gif">
+            <h1>I Love You! ❤️</h1>
+            <p>Stay happy forever, My Cutie Bubu. Thank you for being in my life. 💖🫂</p>
+            <div style="margin-top: 20px;">
+                <span style="font-size: 30px;">🎂 🧁 🎁 🌸</span>
+            </div>
+            <button class="btn btn-yes" style="margin-top:30px" onclick="location.reload()">Replay 💖</button>
+        </div>
+
+        <div class="nav-dots" id="dots">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+
+    <script>
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').classList.add('hidden'), 500);
+            }, 1500);
+        });
+
+        // Floating Hearts
+        function createHeart() {
+            const container = document.getElementById('heart-container');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = ['💖', '💗', '🌸', '✨', '💕'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 3 + 's';
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 400);
+
+        // Music Toggle
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        let isPlaying = false;
+
+        musicBtn.onclick = () => {
+            if (isPlaying) {
+                music.pause();
+                musicBtn.innerText = '🎵';
+            } else {
+                music.play();
+                musicBtn.innerText = '🎶';
+            }
+            isPlaying = !isPlaying;
+        };
+
+        // No Button Logic
+        const noBtn = document.getElementById('no-btn');
+        const funnyMessages = ["How dare you 😤", "Try again! 😜", "Wrong button! 🙈", "You can't catch me!", "Rude! 😂", "Still No? 🥺"];
+        let noCount = 0;
+
+        function moveNo() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            
+            if (noCount < funnyMessages.length) {
+                noBtn.innerText = funnyMessages[noCount];
+                noCount++;
+            }
+        }
+
+        // Experience Transitions
+        function startExperience() {
+            document.getElementById('intro-card').classList.add('hidden');
+            document.getElementById('main-experience').classList.remove('hidden');
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff85a1', '#ffafbd', '#f8bbd0']
+            });
+            // Try to play music
+            music.play().then(() => {
+                isPlaying = true;
+                musicBtn.innerText = '🎶';
+            }).catch(() => {});
+        }
+
+        function nextPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('p' + num).classList.add('active');
+            
+            // Update dots
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((d, i) => {
+                d.classList.toggle('active', i === num - 1);
+            });
+
+            if (num === 2) startSlideshow();
+            if (num === 3) startTypewriter();
+            if (num === 4) finalSurprise();
+        }
+
+        // Page 2: Slideshow
+        function startSlideshow() {
+            const imgs = [
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3IzcGd5Ym4zM24ycGxtaWp5YXJvY2R3N3N6ZnZreGZ5bmFpZ2x4MyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/vFKqnCdLPNOKc/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG5uY2R1N2x0eWJvcm8zN3ZscWJvN3ZscWJvN3ZscWJvNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/B0vFTrb0ZGDf2/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG5uY2R1N2x0eWJvcm8zN3ZscWJvN3ZscWJvN3ZscWJvNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/111ebonMs92Y7C/giphy.gif"
+            ];
+            const msgs = ["You're purr-fect!", "The absolute cutest!", "Sending you kitty hugs!"];
+            let i = 0;
+            const interval = setInterval(() => {
+                i++;
+                if (i >= imgs.length) {
+                    clearInterval(interval);
+                    return;
+                }
+                document.getElementById('slideshow-img').src = imgs[i];
+                document.getElementById('cat-msg').innerText = msgs[i];
+            }, 2500);
+        }
+
+        // Page 3: Typewriter
+        function startTypewriter() {
+            const text = `Happy Birthday BESTEST BUBU ❤️\n\nYou deserve every happiness in this world.\nMay your smile never fade.\nThank you for being such a wonderful person.\nI hope this year brings you peace, success, love and countless beautiful memories.\n\nKeep shining.\nStay happy.\nHappy Birthday once again. ❤️`;
+            const container = document.getElementById('typewriter');
+            let i = 0;
+            container.innerHTML = "";
+            
+            function type() {
+                if (i < text.length) {
+                    container.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 50);
+                    container.scrollTop = container.scrollHeight;
+                } else {
+                    document.getElementById('msg-next-btn').classList.remove('hidden');
+                }
+            }
+            type();
+        }
+
+        // Page 4: Balloons and Confetti
+        function finalSurprise() {
+            const colors = ['#ff85a1', '#ffafbd', '#f8bbd0', '#ffffff'];
+            
+            // Balloon Rain
+            for(let i=0; i<20; i++) {
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.classList.add('balloon');
+                    balloon.style.left = Math.random() * 90 + 'vw';
+                    balloon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    balloon.style.opacity = '0.7';
+                    document.body.appendChild(balloon);
+                    setTimeout(() => balloon.remove(), 8000);
+                }, i * 300);
+            }
+
+            // Infinite Confetti
+            var end = Date.now() + (5 * 1000);
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
